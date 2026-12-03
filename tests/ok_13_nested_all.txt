@@ -1,0 +1,8 @@
+var BASE := 10
+var KEY := [[K]]
+#(
+  @{BASE 2 *}
+  #( @{KEY ord} #( @{BASE BASE *} [[вложено]] ) )
+  @{ @{BASE 1 +} 2 * }
+  @{ #( 1 2 ) }
+)

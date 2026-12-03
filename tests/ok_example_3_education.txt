@@ -1,0 +1,10 @@
+var MAX_SCORE := 5
+var LESSONS := 16
+var PASS := @{MAX_SCORE 1 -}
+
+#(
+  [[Журнал успеваемости]]
+  #( [[Информатика]] @{LESSONS 2 *} @{PASS} )
+  #( [[Математика]] @{LESSONS 3 *} @{PASS 1 -} )
+  #( [[Оценки по буквам]] @{[[A]] ord} @{[[B]] ord} @{[[C]] ord} )
+)

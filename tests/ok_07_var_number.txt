@@ -1,0 +1,4 @@
+var MAX := 100
+var _tmp := 7
+@{MAX}
+@{_tmp}

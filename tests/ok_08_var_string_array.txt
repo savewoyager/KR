@@ -1,0 +1,4 @@
+var NAME := [[server-1]]
+var LIST := #( 1 2 #( 3 ) )
+@{NAME}
+@{LIST}

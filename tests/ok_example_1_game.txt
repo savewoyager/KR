@@ -1,0 +1,21 @@
+var BASE_HP := 100
+var BASE_DMG := 15
+var LEVELS := 3
+
+var Warrior := #(
+  [[Воин]]
+  @{BASE_HP 2 *}
+  @{BASE_DMG 2 +}
+)
+var Mage := #(
+  [[Маг]]
+  @{BASE_HP 2 -}
+  @{BASE_DMG 3 *}
+)
+
+#(
+  [[Игра: Подземелье]]
+  @{LEVELS}
+  #( @{Warrior} @{Mage} )
+  #( [[W]] @{[[W]] ord} [[M]] @{[[M]] ord} )
+)
