@@ -1,21 +1,3 @@
-// confgen - транслятор учебного конфигурационного языка в YAML (вариант №14).
-//
-// Вход  : текст на учебном конфигурационном языке (стандартный ввод).
-// Выход : YAML (стандартный вывод).
-// Ошибки: сообщение со строкой и столбцом в stderr, код возврата 1.
-//
-// Грамматика:
-//   программа   := { объявление | значение }
-//   объявление  := "var" ИМЯ ":=" значение
-//   значение    := ЧИСЛО | СТРОКА | МАССИВ | ВЫРАЖЕНИЕ
-//   ЧИСЛО       := [1-9][0-9]*
-//   ИМЯ         := [_A-Z][_a-zA-Z0-9]*
-//   СТРОКА      := "[[" любые символы до первого "]]" "]]"
-//   МАССИВ      := "#(" { значение } ")"
-//   ВЫРАЖЕНИЕ   := "@{" { значение | ИМЯ | "+" | "-" | "*" | "ord" } "}"   (постфиксная запись)
-//
-// Сборка: g++ -std=c++17 -O2 -o confgen.exe src/main.cpp
-
 #include <climits>
 #include <cstddef>
 #include <iostream>
@@ -25,11 +7,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ---------------------------------------------------------------------------
-// Модель данных
-// ---------------------------------------------------------------------------
-
 struct Value {
     enum class Type { Number, String, Array };
 
@@ -57,7 +34,6 @@ struct Value {
         return v;
     }
 };
-
 class SyntaxError : public std::runtime_error {
 public:
     SyntaxError(const std::string& message, int line, int column)
@@ -65,23 +41,16 @@ public:
     int line;
     int column;
 };
-
-// ---------------------------------------------------------------------------
-// Вспомогательные функции для арифметики с проверкой переполнения
-// ---------------------------------------------------------------------------
-
 static bool checkedAdd(long long a, long long b, long long& r) {
     if ((b > 0 && a > LLONG_MAX - b) || (b < 0 && a < LLONG_MIN - b)) return false;
     r = a + b;
     return true;
 }
-
 static bool checkedSub(long long a, long long b, long long& r) {
     if ((b < 0 && a > LLONG_MAX + b) || (b > 0 && a < LLONG_MIN + b)) return false;
     r = a - b;
     return true;
 }
-
 static bool checkedMul(long long a, long long b, long long& r) {
     if (a == 0 || b == 0) {
         r = 0;
@@ -95,7 +64,6 @@ static bool checkedMul(long long a, long long b, long long& r) {
     r = a * b;
     return true;
 }
-
 // Декодирует строку, состоящую ровно из одного символа UTF-8, в кодовую точку.
 static bool decodeSingleCodePoint(const std::string& s, long long& cp) {
     if (s.empty()) return false;
@@ -124,15 +92,9 @@ static bool decodeSingleCodePoint(const std::string& s, long long& cp) {
     }
     return true;
 }
-
-// ---------------------------------------------------------------------------
-// Парсер (рекурсивный спуск, без отдельного лексера)
-// ---------------------------------------------------------------------------
-
 class Parser {
 public:
     explicit Parser(const std::string& src) : src_(src) {}
-
     // Возвращает значения верхнего уровня (объявления var вывода не дают).
     std::vector<Value> parseProgram() {
         std::vector<Value> result;
@@ -147,19 +109,15 @@ public:
         }
         return result;
     }
-
 private:
     static constexpr int kMaxDepth = 500;
-
     const std::string& src_;
     std::size_t pos_ = 0;
     int line_ = 1;
     int col_ = 1;
     int depth_ = 0;
     std::map<std::string, Value> consts_;
-
     // ----- работа с позицией -----
-
     bool eof() const { return pos_ >= src_.size(); }
     char cur() const { return eof() ? '\0' : src_[pos_]; }
     char at(std::size_t off) const { return pos_ + off < src_.size() ? src_[pos_ + off] : '\0'; }
@@ -178,7 +136,6 @@ private:
     void advance(int n) {
         while (n-- > 0) advance();
     }
-
     static bool isSpace(char c) {
         return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
     }
@@ -195,23 +152,19 @@ private:
         }
         return true;
     }
-
     void skipSpaces() {
         while (!eof() && isSpace(cur())) advance();
     }
-
     std::string peekWord() const {
         std::size_t p = pos_;
         while (p < src_.size() && isWordChar(src_[p])) ++p;
         return src_.substr(pos_, p - pos_);
     }
-
     std::string readWord() {
         std::string w = peekWord();
         advance(static_cast<int>(w.size()));
         return w;
     }
-
     // Текстовое описание текущего символа для сообщений об ошибках.
     std::string describeCurrent() const {
         if (eof()) return "конец ввода";
@@ -222,7 +175,6 @@ private:
         else if (c >= 0xC0) len = 2;
         return "'" + src_.substr(pos_, len) + "'";
     }
-
     // ----- ошибки -----
 
     [[noreturn]] void fail(const std::string& msg) const { throw SyntaxError(msg, line_, col_); }
@@ -416,10 +368,7 @@ private:
     }
 };
 
-// ---------------------------------------------------------------------------
 // Вывод YAML
-// ---------------------------------------------------------------------------
-
 // Строки всегда выводятся в двойных кавычках - так любой текст остаётся корректным YAML.
 static std::string yamlString(const std::string& s) {
     static const char* hex = "0123456789ABCDEF";
@@ -477,10 +426,6 @@ static std::string renderDocument(const Value& v) {
     for (const std::string& line : renderArray(v, 0)) out += line + "\n";
     return out;
 }
-
-// ---------------------------------------------------------------------------
-// main
-// ---------------------------------------------------------------------------
 
 int main() {
     std::ostringstream buffer;
