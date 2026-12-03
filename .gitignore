@@ -1,0 +1,63 @@
+# ===== Visual Studio =====
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+ipch/
+*.ipch
+*.aps
+*.ncb
+*.sdf
+*.opensdf
+
+# ===== Build output (MSVC) =====
+x64/
+Debug/
+Release/
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.tlog
+*.log
+*.lastbuildstate
+*.iobj
+*.ipdb
+
+# ===== Build output (g++ / общий) =====
+build/
+*.o
+*.a
+*.out
+*.gch
+
+# ===== Результаты прогона run.bat =====
+build/*.out
+build/*.err
+
+# ===== CMake (если появится) =====
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+CMakeUserPresets.json
+
+# ===== Прочее =====
+*.vcxproj.user
+*.vcxproj.filters
+*.vcxproj
+*.sln
+*.bak
+*.tmp
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
